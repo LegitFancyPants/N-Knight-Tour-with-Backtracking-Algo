@@ -1,0 +1,68 @@
+import time
+import sys
+
+sys.setrecursionlimit(2000)
+
+def cetak_papan(papan, N, langkah_ke, is_final=False):
+    if is_final:
+        print(f"\n=== SOLUSI ===")
+    else:
+        print(f"\nMencoba langkah ke-{langkah_ke}:")
+        
+    for baris in papan:
+        print(" ".join(str(sel).rjust(2, ' ') if sel != -1 else " ." for sel in baris))
+    print("-" * (N * 3))
+    
+    if not is_final:
+        time.sleep(0.01) 
+
+def is_safe(x, y, papan, N):
+    if (0 <= x < N) and (0 <= y < N) and (papan[x][y] == -1):
+        return True
+    return False
+
+def solve_knight_tour(papan, curr_x, curr_y, langkah_ke, N, x_move, y_move):
+    if langkah_ke == N * N:
+        return True
+
+    for i in range(8):
+        next_x = curr_x + x_move[i]
+        next_y = curr_y + y_move[i]
+
+        if is_safe(next_x, next_y, papan, N):
+            papan[next_x][next_y] = langkah_ke 
+            
+            cetak_papan(papan, N, langkah_ke)
+            
+            if solve_knight_tour(papan, next_x, next_y, langkah_ke + 1, N, x_move, y_move):
+                return True
+                
+            papan[next_x][next_y] = -1
+
+    return False
+
+def main():
+    N = 5 
+    
+    papan = [[-1 for _ in range(N)] for _ in range(N)]
+
+    x_move = [2, 1, -1, -2, -2, -1, 1, 2]
+    y_move = [1, 2, 2, 1, -1, -2, -2, -1]
+
+    start_x = 0
+    start_y = 0
+    
+    papan[start_x][start_y] = 0
+    
+    print(f"Memulai Algoritma Backtracking Knight's Tour ({N}x{N}) [cite: 1, 162]")
+    print(f"Titik start: ({start_x}, {start_y})")
+    print("Mencari rute...\n")
+    time.sleep(2)
+
+    if solve_knight_tour(papan, start_x, start_y, 1, N, x_move, y_move):
+        cetak_papan(papan, N, N*N, is_final=True)
+    else:
+        print("\nTidak ada solusi yang ditemukan untuk ukuran papan dan titik awal ini.")
+
+if __name__ == "__main__":
+    main()
